@@ -4,6 +4,10 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { config } from './config.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
+import { requireAuth } from './middleware/auth.js';
+import { healthRouter } from './routes/health.js';
+import { authRouter } from './routes/auth.js';
+import { meRouter } from './routes/me.js';
 
 export function createApp() {
   const app = express();
@@ -30,11 +34,13 @@ export function createApp() {
     }),
   );
 
-  app.get('/health', (_req, res) => {
-    res.json({ ok: true });
-  });
+  app.use('/health', healthRouter);
 
-  // Routes are mounted under /v1 in later commits.
+  const v1 = express.Router();
+  v1.use('/auth', authRouter);
+  // Everything below this line needs a valid access token.
+  v1.use('/me', requireAuth, meRouter);
+  app.use('/v1', v1);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
