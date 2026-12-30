@@ -11,6 +11,8 @@ import { meRouter } from './routes/me.js';
 import { settingsRouter } from './routes/settings.js';
 import { deedsRouter } from './routes/deeds.js';
 import { fastsRouter } from './routes/fasts.js';
+import { khatmRouter } from './routes/khatm.js';
+import { donationsRouter } from './routes/donations.js';
 
 export function createApp() {
   const app = express();
@@ -46,6 +48,8 @@ export function createApp() {
   v1.use('/settings', requireAuth, settingsRouter);
   v1.use('/deeds', requireAuth, deedsRouter);
   v1.use('/fasts', requireAuth, fastsRouter);
+  v1.use('/khatm', requireAuth, khatmRouter);
+  v1.use('/donations', requireAuth, donationsRouter);
   app.use('/v1', v1);
 
   app.use(notFoundHandler);
