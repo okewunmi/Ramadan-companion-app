@@ -8,6 +8,7 @@ import { requireAuth } from './middleware/auth.js';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
 import { meRouter } from './routes/me.js';
+import { settingsRouter } from './routes/settings.js';
 
 export function createApp() {
   const app = express();
@@ -40,6 +41,7 @@ export function createApp() {
   v1.use('/auth', authRouter);
   // Everything below this line needs a valid access token.
   v1.use('/me', requireAuth, meRouter);
+  v1.use('/settings', requireAuth, settingsRouter);
   app.use('/v1', v1);
 
   app.use(notFoundHandler);
