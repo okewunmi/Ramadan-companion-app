@@ -9,6 +9,8 @@ import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
 import { meRouter } from './routes/me.js';
 import { settingsRouter } from './routes/settings.js';
+import { deedsRouter } from './routes/deeds.js';
+import { fastsRouter } from './routes/fasts.js';
 
 export function createApp() {
   const app = express();
@@ -42,6 +44,8 @@ export function createApp() {
   // Everything below this line needs a valid access token.
   v1.use('/me', requireAuth, meRouter);
   v1.use('/settings', requireAuth, settingsRouter);
+  v1.use('/deeds', requireAuth, deedsRouter);
+  v1.use('/fasts', requireAuth, fastsRouter);
   app.use('/v1', v1);
 
   app.use(notFoundHandler);
