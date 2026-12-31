@@ -31,7 +31,7 @@ export default function HomeScreen() {
           <Text variant="heading" accessibilityRole="header">
             {formatDate(now)}
           </Text>
-          <Text variant="caption" color="primaryText" style={{ fontFamily: 'DMSans_600SemiBold' }}>
+          <Text variant="caption" color="primaryText">
             {formatHijri(hijriToday)}
           </Text>
         </View>
