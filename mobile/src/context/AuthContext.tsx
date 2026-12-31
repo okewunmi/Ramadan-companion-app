@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError, setSessionExpiredHandler } from '@/services/api';
 import { authApi, meApi } from '@/services/endpoints';
@@ -27,6 +28,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /** Clears everything tied to the session on this device. */
   const clearLocalSession = useCallback(async () => {
+    // Forget the Google account too, so the next sign-in shows the account picker.
+    await GoogleSignin.signOut().catch(() => {});
     await clearTokens();
     await removeKey(StorageKeys.authUser);
     queryClient.clear();
