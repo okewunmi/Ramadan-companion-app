@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { FlatList, type ViewToken } from 'react-native';
+import { FlatList, type FlatListProps } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { AyahItem } from '@/components/quran/AyahItem';
 import { ArabicText, ErrorView, IconButton, LoadingView, Screen, ScreenHeader, Text } from '@/components/ui';
@@ -7,6 +7,7 @@ import { useSurah } from '@/hooks/useQuran';
 import { useSurahAudio } from '@/hooks/useSurahAudio';
 import { setJSON, StorageKeys } from '@/services/storage';
 import type { Ayah } from '@/services/quranApi';
+type ViewableInfo = Parameters<NonNullable<FlatListProps<Ayah>['onViewableItemsChanged']>>[0];
 
 export default function SurahReaderScreen() {
   const { surah } = useLocalSearchParams<{ surah: string }>();
@@ -20,7 +21,7 @@ export default function SurahReaderScreen() {
   metaRef.current = meta;
 
   // Remember the first visible ayah so Home can offer "Continue reading".
-  const onViewable = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+  const onViewable = useRef(({ viewableItems }: ViewableInfo) => {
     const first = viewableItems[0]?.item as Ayah | undefined;
     if (first && metaRef.current) {
       void setJSON(StorageKeys.quranLastRead, { surah: metaRef.current.number, name: metaRef.current.englishName, ayah: first.numberInSurah });

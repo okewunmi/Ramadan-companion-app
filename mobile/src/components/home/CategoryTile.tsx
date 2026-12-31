@@ -27,7 +27,7 @@ export function CategoryTile({ feature, width, height = 92 }: CategoryTileProps)
         {
           width,
           height,
-          borderRadius: 20,
+          borderRadius: 15,
           backgroundColor: colors.surface,
           alignItems: 'center',
           justifyContent: 'center',

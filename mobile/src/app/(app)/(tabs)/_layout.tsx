@@ -23,10 +23,10 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
       }}
     >
-      <Tabs.Screen name="index" options={tab('Home', 'home')} />
-      <Tabs.Screen name="schedule" options={tab('Schedule', 'calendar')} />
-      <Tabs.Screen name="prayer-times" options={tab('Prayer', 'bell')} />
-      <Tabs.Screen name="settings" options={tab('Settings', 'settings')} />
+      <Tabs.Screen name="index" options={tab('', 'home')} />
+      <Tabs.Screen name="schedule" options={tab('', 'calendar')} />
+      <Tabs.Screen name="prayer-times" options={tab('', 'bell')} />
+      <Tabs.Screen name="settings" options={tab('', 'settings')} />
     </Tabs>
   );
 }
