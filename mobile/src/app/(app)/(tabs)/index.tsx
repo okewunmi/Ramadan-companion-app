@@ -43,6 +43,7 @@ export default function HomeScreen() {
             title="Sehri ends"
             tone="tint"
             value={formatTime(today.fajr)}
+            unit="am"
             art={<Icon name="moon" size={44} color={colors.primaryText} />}
           />
           <StatCard
@@ -50,7 +51,7 @@ export default function HomeScreen() {
             highlight={next.label}
             tone="deep"
             value={formatCountdown(msRemaining).slice(0, 5)}
-            unit="h:m"
+            unit="min"
             art={<Icon name="sun" size={44} color={colors.gold} />}
           />
         </View>
@@ -60,6 +61,7 @@ export default function HomeScreen() {
             highlight={next.label}
             tone="primary"
             value={formatTime(next.time)}
+            unit="pm"
             onPress={() => router.push('/prayer-times')}
             art={<Icon name="cloudSun" size={44} color="#FFFFFF" />}
           />
@@ -68,6 +70,7 @@ export default function HomeScreen() {
             tone="peach"
             value={formatTime(today.maghrib)}
             onPress={() => router.push('/iftar')}
+            unit="pm"
             art={<Icon name="sunset" size={44} color={colors.peachText} />}
           />
         </View>

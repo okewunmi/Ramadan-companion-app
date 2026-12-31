@@ -25,9 +25,9 @@ export function CategoryTile({ feature, width, height = 92 }: CategoryTileProps)
       onPress={() => router.push(feature.href)}
       style={({ pressed }) => [
         {
-          width,
+          width ,
           height,
-          borderRadius: 15,
+          borderRadius: 12,
           backgroundColor: colors.surface,
           alignItems: 'center',
           justifyContent: 'center',
