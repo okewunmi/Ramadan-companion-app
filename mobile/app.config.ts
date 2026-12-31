@@ -1,8 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
-const ANDROID_PACKAGE = 'com.example.ramadancompanion'; // change before publishing
-const IOS_BUNDLE_ID = 'com.example.ramadancompanion'; // change before publishing
-
+const ANDROID_PACKAGE = 'com.fourfive.ramadancompanion';
+const IOS_BUNDLE_ID = 'com.fourfive.ramadancompanion';
 /**
  * Google's native OAuth redirect uses the REVERSED iOS client id as a URL scheme,
  * and the application id on Android. Both schemes must be registered in the app.
@@ -15,10 +14,16 @@ const reversedIosClientId = iosClientId.endsWith('.apps.googleusercontent.com')
 const config: ExpoConfig = {
   name: 'Ramadan Companion',
   slug: 'ramadan-companion',
+  owner: 'fourfive',
   version: '0.1.0',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   scheme: ['ramadancompanion', ANDROID_PACKAGE, ...(reversedIosClientId ? [reversedIosClientId] : [])],
+  extra: {
+    eas: {
+      projectId: 'b23a91af-816a-49f4-85e4-563a0337b556',
+    },
+  },
   ios: {
     bundleIdentifier: IOS_BUNDLE_ID,
     supportsTablet: false,
