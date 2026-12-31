@@ -52,7 +52,7 @@ export default function KhatmScreen() {
         <Text variant="body" color="textMuted">
           Read about {p.pagesPerDay} pages a day. {p.leftToday > 0 ? `${p.leftToday} pages left to stay on plan.` : 'You are on plan for today.'}
         </Text>
-        <ProgressBar progress={Math.min(1, plan.pagesRead / Math.max(1, p.targetByToday))} />
+        <ProgressBar value={Math.min(1, plan.pagesRead / Math.max(1, p.targetByToday))} />
       </Card>
 
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
