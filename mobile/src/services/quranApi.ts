@@ -25,8 +25,7 @@ export interface SurahContent {
 }
 
 /** Full-surah recitation (Mishary Alafasy). */
-export const surahAudioUrl = (n: number) => `https://cdn.islamic.network/quran/audio-surah/128/ar.husary/${n}.mp3`;
-// export const surahAudioUrl = (n: number) => `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${n}.mp3`;
+export const surahAudioUrl = (n: number) => `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${n}.mp3`;
 
 async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   const hit = await getJSON<T>(key);
