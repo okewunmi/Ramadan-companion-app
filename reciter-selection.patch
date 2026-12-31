@@ -1,0 +1,261 @@
+diff --git a/api/src/routes/settings.ts b/api/src/routes/settings.ts
+index 5aca291..0a045ca 100644
+--- a/api/src/routes/settings.ts
++++ b/api/src/routes/settings.ts
+@@ -20,6 +20,22 @@ const calcMethods = [
+   'Turkey',
+ ] as const;
+ 
++const reciters = [
++  'ar.alafasy',
++  'ar.husary',
++  'ar.minshawi',
++  'ar.minshawimujawwad',
++  'ar.sudais',
++  'ar.shuraim',
++  'ar.abdulbasit',
++  'ar.abdulbasitmujawwad',
++  'ar.ajamy',
++  'ar.muhammadayoub',
++  'ar.hudhaify',
++  'ar.muhammadjibreel',
++  'ar.parhizgar',
++] as const;
++
+ const bool = z.boolean();
+ 
+ /** Keep this in sync with mobile/src/types/settings.ts */
+@@ -31,6 +47,7 @@ const settingsSchema = z
+     hijriOffset: z.number().int().min(-2).max(2),
+     reminders: z.object({ adhan: bool, suhoor: bool, iftar: bool, dua: bool }),
+     prayerAlerts: z.object({ fajr: bool, dhuhr: bool, asr: bool, maghrib: bool, isha: bool }),
++    reciter: z.enum(reciters),
+     currency: z.string().length(3),
+     charityGoalMinor: z.number().int().min(0).max(1_000_000_000_000),
+     manualLocation: z
+diff --git a/mobile/src/app/(app)/(tabs)/settings.tsx b/mobile/src/app/(app)/(tabs)/settings.tsx
+index 81e6bf3..11b457c 100644
+--- a/mobile/src/app/(app)/(tabs)/settings.tsx
++++ b/mobile/src/app/(app)/(tabs)/settings.tsx
+@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
+ import { useLocation } from '@/context/LocationContext';
+ import { useSettings } from '@/context/SettingsContext';
+ import { useTheme, type ThemePreference } from '@/context/ThemeContext';
++import { RECITERS } from '@/data/reciters';
+ import { CALC_METHODS, type AppSettings } from '@/types/settings';
+ 
+ const THEMES: { value: ThemePreference; label: string }[] = [
+@@ -67,6 +68,11 @@ export default function SettingsScreen() {
+         />
+       </Card>
+ 
++      <SectionTitle title="Quran audio" />
++      <Card padding={0}>
++        <OptionPicker title="Reciter" options={RECITERS} value={settings.reciter} onChange={(reciter) => update({ reciter })} />
++      </Card>
++
+       <SectionTitle title="Reminders" />
+       <Card padding={0}>
+         <ListRow icon="bell" title="Prayer alerts" right={<Switch label="Prayer alerts" value={settings.reminders.adhan} onValueChange={(v) => setReminder('adhan', v)} />} />
+diff --git a/mobile/src/app/(app)/quran/[surah].tsx b/mobile/src/app/(app)/quran/[surah].tsx
+index 51cc089..eae79e1 100644
+--- a/mobile/src/app/(app)/quran/[surah].tsx
++++ b/mobile/src/app/(app)/quran/[surah].tsx
+@@ -2,7 +2,10 @@ import { useCallback, useRef, useState } from 'react';
+ import { FlatList, type FlatListProps } from 'react-native';
+ import { useLocalSearchParams } from 'expo-router';
+ import { AyahItem } from '@/components/quran/AyahItem';
++import { OptionPicker } from '@/components/settings/OptionPicker';
+ import { ArabicText, ErrorView, IconButton, LoadingView, Screen, ScreenHeader, Text } from '@/components/ui';
++import { useSettings } from '@/context/SettingsContext';
++import { RECITERS } from '@/data/reciters';
+ import { useSurah } from '@/hooks/useQuran';
+ import { useSurahAudio } from '@/hooks/useSurahAudio';
+ import { setJSON, StorageKeys } from '@/services/storage';
+@@ -13,7 +16,8 @@ export default function SurahReaderScreen() {
+   const { surah } = useLocalSearchParams<{ surah: string }>();
+   const n = Number(surah);
+   const { data, isLoading, isError, refetch } = useSurah(n);
+-  const { playing, loading: audioLoading, toggle } = useSurahAudio(n);
++  const { settings, update } = useSettings();
++  const { playing, loading: audioLoading, error: audioError, toggle } = useSurahAudio(n, settings.reciter);
+   const [showTranslation, setShowTranslation] = useState(true);
+ 
+   const meta = data?.meta;
+@@ -64,7 +68,9 @@ export default function SurahReaderScreen() {
+               </ArabicText>
+               <Text variant="caption" color="textMuted" align="center" style={{ marginBottom: 8 }}>
+                 {data.meta.englishNameTranslation} • {data.meta.numberOfAyahs} ayahs {audioLoading ? '• loading audio' : ''}
++                {audioError ? '• audio unavailable, tap play to retry' : ''}
+               </Text>
++              <OptionPicker title="Reciter" options={RECITERS} value={settings.reciter} onChange={(reciter) => update({ reciter })} />
+               <Text
+                 variant="bodyStrong"
+                 color="primaryText"
+diff --git a/mobile/src/data/reciters.ts b/mobile/src/data/reciters.ts
+new file mode 100644
+index 0000000..7494d1b
+--- /dev/null
++++ b/mobile/src/data/reciters.ts
+@@ -0,0 +1,18 @@
++/** Verse-by-verse editions from api.alquran.cloud. Keep ids in sync with api/src/routes/settings.ts */
++export const RECITERS = [
++  { value: 'ar.alafasy', label: 'Mishary Alafasy' },
++  { value: 'ar.husary', label: 'Al-Husary' },
++  { value: 'ar.minshawi', label: 'Al-Minshawi' },
++  { value: 'ar.minshawimujawwad', label: 'Al-Minshawi (Mujawwad)' },
++  { value: 'ar.sudais', label: 'Al-Sudais' },
++  { value: 'ar.shuraim', label: 'Al-Shuraim' },
++  { value: 'ar.abdulbasit', label: 'Abdul Basit' },
++  { value: 'ar.abdulbasitmujawwad', label: 'Abdul Basit (Mujawwad)' },
++  { value: 'ar.ajamy', label: 'Al-Ajamy' },
++  { value: 'ar.muhammadayoub', label: 'Muhammad Ayyoub' },
++  { value: 'ar.hudhaify', label: 'Al-Hudhaify' },
++  { value: 'ar.muhammadjibreel', label: 'Muhammad Jibreel' },
++  { value: 'ar.parhizgar', label: 'Parhizgar (Muallim)' },
++] as const;
++
++export type ReciterId = (typeof RECITERS)[number]['value'];
+diff --git a/mobile/src/hooks/useSurahAudio.ts b/mobile/src/hooks/useSurahAudio.ts
+index 3f7843a..ce52568 100644
+--- a/mobile/src/hooks/useSurahAudio.ts
++++ b/mobile/src/hooks/useSurahAudio.ts
+@@ -1,26 +1,68 @@
+-import { useCallback, useEffect } from 'react';
++import { useCallback, useEffect, useRef, useState } from 'react';
+ import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+-import { surahAudioUrl } from '@/services/quranApi';
++import { useQuery } from '@tanstack/react-query';
++import type { ReciterId } from '@/data/reciters';
++import { quranApi } from '@/services/quranApi';
+ 
+-/** Streams the recitation of one surah. Playback stops when the screen closes. */
+-export function useSurahAudio(surah: number) {
+-  const player = useAudioPlayer(surahAudioUrl(surah));
++/** Plays one surah ayah by ayah with the chosen reciter. Playback stops when the screen closes. */
++export function useSurahAudio(surah: number, reciter: ReciterId) {
++  const { data: urls, isError, refetch } = useQuery({
++    queryKey: ['quran', 'audio', surah, reciter],
++    queryFn: () => quranApi.ayahAudio(surah, reciter),
++    staleTime: Infinity,
++    enabled: surah >= 1 && surah <= 114,
++  });
++
++  const player = useAudioPlayer(null);
+   const status = useAudioPlayerStatus(player);
++  const [playing, setPlaying] = useState(false);
++  const index = useRef(0);
++
++  const load = useCallback(
++    (i: number) => {
++      const url = urls?.[i];
++      if (!url) return;
++      index.current = i;
++      player.replace(url);
++    },
++    [player, urls],
++  );
++
++  // A new surah or reciter starts again from the first ayah, paused.
++  useEffect(() => {
++    player.pause();
++    setPlaying(false);
++    index.current = 0;
++    load(0);
++  }, [player, load, surah, reciter]);
+ 
++  // Move to the next ayah when the current one ends.
+   useEffect(() => {
+-    return () => {
+-      try {
+-        player.pause();
+-      } catch {
+-        // the player may already be released
++    const sub = player.addListener('playbackStatusUpdate', (s) => {
++      if (!s.didJustFinish || !urls) return;
++      const next = index.current + 1;
++      if (next < urls.length) {
++        load(next);
++        player.play();
++      } else {
++        setPlaying(false);
++        load(0);
+       }
+-    };
+-  }, [player]);
++    });
++    return () => sub.remove();
++  }, [player, urls, load]);
+ 
+   const toggle = useCallback(() => {
+-    if (status.playing) player.pause();
+-    else player.play();
+-  }, [player, status.playing]);
++    if (isError) {
++      void refetch();
++    } else if (playing) {
++      player.pause();
++      setPlaying(false);
++    } else if (urls) {
++      player.play();
++      setPlaying(true);
++    }
++  }, [player, playing, urls, isError, refetch]);
+ 
+-  return { playing: status.playing, loading: !status.isLoaded, toggle };
++  return { playing, loading: !isError && (!urls || !status.isLoaded), error: isError, toggle };
+ }
+diff --git a/mobile/src/services/quranApi.ts b/mobile/src/services/quranApi.ts
+index 2babbc0..c045cee 100644
+--- a/mobile/src/services/quranApi.ts
++++ b/mobile/src/services/quranApi.ts
+@@ -24,9 +24,6 @@ export interface SurahContent {
+   ayahs: Ayah[];
+ }
+ 
+-/** Full-surah recitation (Mishary Alafasy). */
+-export const surahAudioUrl = (n: number) => `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${n}.mp3`;
+-
+ async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
+   const hit = await getJSON<T>(key);
+   if (hit) return hit;
+@@ -46,6 +43,13 @@ async function get<T>(path: string): Promise<T> {
+ export const quranApi = {
+   surahs: () => cached('quran.surahs.v1', () => get<SurahMeta[]>('/surah')),
+ 
++  /** One audio URL per ayah, in order. The API picks a bitrate that exists for the reciter. */
++  ayahAudio: (n: number, reciter: string) =>
++    cached(`quran.audio.${reciter}.${n}.v1`, async () => {
++      const { ayahs } = await get<{ ayahs: { audio: string }[] }>(`/surah/${n}/${reciter}`);
++      return ayahs.map((a) => a.audio);
++    }),
++
+   surah: (n: number) =>
+     cached<SurahContent>(`quran.surah.${n}.v1`, async () => {
+       type Edition = SurahMeta & { ayahs: { number: number; numberInSurah: number; text: string; page: number }[] };
+diff --git a/mobile/src/types/settings.ts b/mobile/src/types/settings.ts
+index 7a68b26..b36077a 100644
+--- a/mobile/src/types/settings.ts
++++ b/mobile/src/types/settings.ts
+@@ -1,4 +1,5 @@
+ /** Keep this in sync with api/src/routes/settings.ts */
++import type { ReciterId } from '@/data/reciters';
+ 
+ export const CALC_METHODS = [
+   'MuslimWorldLeague',
+@@ -35,6 +36,7 @@ export interface AppSettings {
+   hijriOffset: number;
+   reminders: { adhan: boolean; suhoor: boolean; iftar: boolean; dua: boolean };
+   prayerAlerts: Record<PrayerKey, boolean>;
++  reciter: ReciterId;
+   currency: string;
+   /** Giving goal in minor units (kobo, cents). */
+   charityGoalMinor: number;
+@@ -48,6 +50,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
+   hijriOffset: 0,
+   reminders: { adhan: true, suhoor: true, iftar: true, dua: false },
+   prayerAlerts: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
++  reciter: 'ar.alafasy',
+   currency: 'NGN',
+   charityGoalMinor: 10_000_000,
+   manualLocation: null,

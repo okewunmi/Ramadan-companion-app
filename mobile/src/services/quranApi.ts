@@ -24,9 +24,6 @@ export interface SurahContent {
   ayahs: Ayah[];
 }
 
-/** Full-surah recitation (Mishary Alafasy). */
-export const surahAudioUrl = (n: number) => `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${n}.mp3`;
-
 async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   const hit = await getJSON<T>(key);
   if (hit) return hit;
@@ -45,6 +42,13 @@ async function get<T>(path: string): Promise<T> {
 /** The Quran text never changes, so it is cached forever on the device after the first load. */
 export const quranApi = {
   surahs: () => cached('quran.surahs.v1', () => get<SurahMeta[]>('/surah')),
+
+  /** One audio URL per ayah, in order. The API picks a bitrate that exists for the reciter. */
+  ayahAudio: (n: number, reciter: string) =>
+    cached(`quran.audio.${reciter}.${n}.v1`, async () => {
+      const { ayahs } = await get<{ ayahs: { audio: string }[] }>(`/surah/${n}/${reciter}`);
+      return ayahs.map((a) => a.audio);
+    }),
 
   surah: (n: number) =>
     cached<SurahContent>(`quran.surah.${n}.v1`, async () => {

@@ -20,6 +20,22 @@ const calcMethods = [
   'Turkey',
 ] as const;
 
+const reciters = [
+  'ar.alafasy',
+  'ar.husary',
+  'ar.minshawi',
+  'ar.minshawimujawwad',
+  'ar.sudais',
+  'ar.shuraim',
+  'ar.abdulbasit',
+  'ar.abdulbasitmujawwad',
+  'ar.ajamy',
+  'ar.muhammadayoub',
+  'ar.hudhaify',
+  'ar.muhammadjibreel',
+  'ar.parhizgar',
+] as const;
+
 const bool = z.boolean();
 
 /** Keep this in sync with mobile/src/types/settings.ts */
@@ -31,6 +47,7 @@ const settingsSchema = z
     hijriOffset: z.number().int().min(-2).max(2),
     reminders: z.object({ adhan: bool, suhoor: bool, iftar: bool, dua: bool }),
     prayerAlerts: z.object({ fajr: bool, dhuhr: bool, asr: bool, maghrib: bool, isha: bool }),
+    reciter: z.enum(reciters),
     currency: z.string().length(3),
     charityGoalMinor: z.number().int().min(0).max(1_000_000_000_000),
     manualLocation: z

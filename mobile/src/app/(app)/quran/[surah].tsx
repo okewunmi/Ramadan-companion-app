@@ -2,7 +2,10 @@ import { useCallback, useRef, useState } from 'react';
 import { FlatList, type FlatListProps } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { AyahItem } from '@/components/quran/AyahItem';
+import { OptionPicker } from '@/components/settings/OptionPicker';
 import { ArabicText, ErrorView, IconButton, LoadingView, Screen, ScreenHeader, Text } from '@/components/ui';
+import { useSettings } from '@/context/SettingsContext';
+import { RECITERS } from '@/data/reciters';
 import { useSurah } from '@/hooks/useQuran';
 import { useSurahAudio } from '@/hooks/useSurahAudio';
 import { setJSON, StorageKeys } from '@/services/storage';
@@ -13,7 +16,8 @@ export default function SurahReaderScreen() {
   const { surah } = useLocalSearchParams<{ surah: string }>();
   const n = Number(surah);
   const { data, isLoading, isError, refetch } = useSurah(n);
-  const { playing, loading: audioLoading, toggle } = useSurahAudio(n);
+  const { settings, update } = useSettings();
+  const { playing, loading: audioLoading, error: audioError, toggle } = useSurahAudio(n, settings.reciter);
   const [showTranslation, setShowTranslation] = useState(true);
 
   const meta = data?.meta;
@@ -64,7 +68,9 @@ export default function SurahReaderScreen() {
               </ArabicText>
               <Text variant="caption" color="textMuted" align="center" style={{ marginBottom: 8 }}>
                 {data.meta.englishNameTranslation} • {data.meta.numberOfAyahs} ayahs {audioLoading ? '• loading audio' : ''}
+                {audioError ? '• audio unavailable, tap play to retry' : ''}
               </Text>
+              <OptionPicker title="Reciter" options={RECITERS} value={settings.reciter} onChange={(reciter) => update({ reciter })} />
               <Text
                 variant="bodyStrong"
                 color="primaryText"

@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useLocation } from '@/context/LocationContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useTheme, type ThemePreference } from '@/context/ThemeContext';
+import { RECITERS } from '@/data/reciters';
 import { CALC_METHODS, type AppSettings } from '@/types/settings';
 
 const THEMES: { value: ThemePreference; label: string }[] = [
@@ -65,6 +66,11 @@ export default function SettingsScreen() {
           value={settings.hijriOffset}
           onChange={(hijriOffset) => update({ hijriOffset })}
         />
+      </Card>
+
+      <SectionTitle title="Quran audio" />
+      <Card padding={0}>
+        <OptionPicker title="Reciter" options={RECITERS} value={settings.reciter} onChange={(reciter) => update({ reciter })} />
       </Card>
 
       <SectionTitle title="Reminders" />

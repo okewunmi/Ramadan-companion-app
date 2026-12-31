@@ -1,4 +1,5 @@
 /** Keep this in sync with api/src/routes/settings.ts */
+import type { ReciterId } from '@/data/reciters';
 
 export const CALC_METHODS = [
   'MuslimWorldLeague',
@@ -35,6 +36,7 @@ export interface AppSettings {
   hijriOffset: number;
   reminders: { adhan: boolean; suhoor: boolean; iftar: boolean; dua: boolean };
   prayerAlerts: Record<PrayerKey, boolean>;
+  reciter: ReciterId;
   currency: string;
   /** Giving goal in minor units (kobo, cents). */
   charityGoalMinor: number;
@@ -48,6 +50,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hijriOffset: 0,
   reminders: { adhan: true, suhoor: true, iftar: true, dua: false },
   prayerAlerts: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
+  reciter: 'ar.alafasy',
   currency: 'NGN',
   charityGoalMinor: 10_000_000,
   manualLocation: null,
